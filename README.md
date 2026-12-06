@@ -1,5 +1,7 @@
 # US Salary Ranker
 
+**Live site:** https://cathykam2006.github.io/us-salary-ranker/
+
 Enter your pay and see what share of workers you out-earn: in the whole US or in any state, optionally narrowed by gender, age and industry. A bar list shows where the same pay would rank in every state.
 
 A single static page (`index.html`). There's no build step and no dependencies beyond a Google Font.
