@@ -58,11 +58,10 @@ input[type=range]{width:100%;margin:14px 0 10px;accent-color:var(--ink);height:2
   <label class="l" for="st">Compare within</label>
   <select id="st" class="sel"></select>
   <div class="opts">
-    <div><label class="l" for="sx">Gender (optional)</label><select id="sx" class="sel"><option value="">Don't compare</option><option value="m">Men</option><option value="w">Women</option></select></div>
-    <div><label class="l" for="ag">Age (optional)</label><select id="ag" class="sel"><option value="">Don't compare</option></select></div>
-    <div><label class="l" for="ind">Industry (optional)</label><select id="ind" class="sel"><option value="">Don't compare</option></select></div>
+    <div><label class="l" for="sx">Gender (optional)</label><select id="sx" class="sel"><option value="">All genders</option><option value="m">Men</option><option value="w">Women</option></select></div>
+    <div><label class="l" for="ag">Age (optional)</label><select id="ag" class="sel"><option value="">All ages</option></select></div>
+    <div><label class="l" for="ind">Industry (optional)</label><select id="ind" class="sel"><option value="">All industries</option></select></div>
   </div>
-  <p class="fine">Use gross wages: base pay, commissions and tips. BLS leaves out overtime, one-off bonuses and benefits, and counts jobs, so someone with two jobs is counted twice. Hourly pay is annualised at 2,080 hours, monthly at 12 months.</p>
 </div>
 <style>
 .rk{font-size:clamp(16px,min(1.5vw,2.8vh),21px);font-weight:700;line-height:1.25;margin:0}
@@ -110,8 +109,9 @@ input[type=range]{width:100%;margin:14px 0 10px;accent-color:var(--ink);height:2
 .sortrow button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 details{margin-top:34px;color:var(--mute);font-size:15px;max-width:80ch}
 summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}
-@media(max-width:860px){.top{grid-template-columns:1fr;min-height:0}.rin{position:static;min-height:0}}
-@media(max-width:1100px) and (min-width:861px){.opts{grid-template-columns:1fr 1fr}.opts>div:last-child{grid-column:1/-1}}
+@media(max-width:639px){.top{grid-template-columns:1fr;min-height:0}.rin{position:static;min-height:0}}
+@media(min-width:640px) and (max-width:1000px){.opts .sel{font-size:14px;padding:8px 6px}.opts label.l{font-size:13px}.chips button{padding:6px 12px;font-size:14px;min-height:38px}.kick{font-size:13px}.lede{font-size:15px}}
+.top{zoom:var(--z,1)}.rin{min-height:calc(100vh / var(--z,1))}
 @media(max-width:600px){.bar{grid-template-columns:96px minmax(0,1fr) 44px}.bar .c{display:none}.facts b{font-size:22px}.tick b{font-size:11px}}
 </style>
 <section class="cmp">
@@ -121,6 +121,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:
   <div class="sortrow"><button id="s1" aria-pressed="true">Sort by your rank</button><button id="s2" aria-pressed="false">Sort A–Z</button></div>
   <div id="bars"></div>
   <details><summary>How these numbers are worked out</summary>
+  <p><strong>What to enter.</strong> Use gross wages: base pay, commissions and tips. BLS leaves out overtime, one-off bonuses and benefits, and counts jobs, so someone with two jobs is counted twice. Hourly pay is annualised at 2,080 hours, monthly at 12 months.</p>
   <p>Source: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics (OEWS), May 2025, all occupations — released May 15, 2026. It covers wage and salary jobs; the self-employed and unincorporated business owners aren't included.</p>
   <p>For the US as a whole, BLS publishes the 10th, 25th, 50th, 75th and 90th percentiles ($31,200 · $37,590 · $50,980 · $80,520 · $128,560), and the ranker uses them directly. For individual states this page has each state's median, mean and employment; their percentile cut-offs are estimated by giving every state the national curve's shape, centred on its own median and stretched or squeezed to match its own mean-to-median gap. Treat state results as estimates within a few percentage points, and anything above the 90th percentile as rougher still.</p>
   <p>Gender and age come from the Current Population Survey, third quarter 2026 (released October 21, 2026), the newest data available. Gender uses BLS's published 10th–90th percentiles for men and women; age uses each age group's median, by gender when one is chosen. Industry uses 2025 annual-average medians and job counts from the same survey (released January 2026); BLS publishes industry earnings only once a year. Each filter shifts the chosen state's pay curve by how far that group sits above or below all workers nationally, and the group's size is its national share applied to the state. Filters are combined as if independent. These survey figures cover full-time workers, so group gaps are slightly overstated for part-time-heavy groups such as 16–24 and food service.</p>
@@ -209,6 +210,9 @@ $('s1').addEventListener('click',()=>{sortBy='rank';$('s1').setAttribute('aria-p
 $('s2').addEventListener('click',()=>{sortBy='az';$('s2').setAttribute('aria-pressed','true');$('s1').setAttribute('aria-pressed','false');render()});
 $('copy').addEventListener('click',async()=>{const b=$('copy');const t=`My pay beats ${$('pct').textContent}% of ${adj().lab||'workers'} in ${ALL[cur]===US?'the US':ALL[cur].n} (BLS data, 2025–26). ${$('count').textContent}`;try{await navigator.clipboard.writeText(t);b.textContent='Copied!'}catch(e){b.textContent='Copy not allowed here'}setTimeout(()=>b.textContent='Copy my result',1800)});
 render();syncSlider();
+const topEl=document.querySelector('.top');
+const fit=()=>{const r=document.documentElement;if(innerWidth<640){r.style.setProperty('--z',1);return}r.style.setProperty('--z',1);const h=document.querySelector('.left').scrollHeight;const z=Math.max(.8,Math.min(1,innerHeight/h));r.style.setProperty('--z',z.toFixed(3))};
+fit();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
 }
 </script>
 </body>
