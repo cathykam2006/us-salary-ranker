@@ -16,7 +16,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
+h1,h2,.big{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #0d7a4a;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,23 +25,25 @@ button,select,input{font:inherit;color:inherit}
 <body>
 <style>
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
-.left{padding:clamp(28px,5vw,80px) clamp(18px,5vw,72px)}
-.right{background:var(--mint);padding:clamp(28px,5vw,80px) clamp(18px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
-.kick{color:var(--mute);font-size:15px;margin:0 0 14px}
-h1{font-size:clamp(34px,4.6vw,56px)}
-.lede{color:var(--mute);margin:18px 0 30px;max-width:60ch}
+.left{padding:clamp(20px,4vh,56px) clamp(18px,4vw,64px)}
+.right{background:var(--mint)}
+.rin{position:sticky;top:0;min-height:100vh;padding:clamp(20px,4vh,56px) clamp(18px,4vw,64px);display:flex;flex-direction:column;justify-content:center}
+.kick{color:var(--mute);font-size:14px;margin:0 0 10px}
+h1{font-size:clamp(26px,min(2.8vw,4.8vh),40px)}
+.lede{color:var(--mute);margin:12px 0 clamp(16px,3vh,28px);max-width:60ch}
 label.l{display:block;font-weight:700;font-size:15px;margin:0 0 8px}
 .inbox{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:14px;padding:6px 10px 6px 18px}
-.inbox span{font-weight:900;font-size:clamp(24px,3vw,34px)}
-.inbox input{border:0;background:none;outline:none;width:100%;font-weight:900;font-size:clamp(28px,4vw,44px);padding:6px 0}
+.inbox span{font-weight:700;font-size:clamp(22px,min(2.6vw,4.4vh),32px)}
+.inbox input{border:0;background:none;outline:none;width:100%;font-weight:700;font-size:clamp(24px,min(3.2vw,5.4vh),40px);padding:4px 0}
 .inbox select{flex:none;border:0;background:var(--chip);border-radius:10px;padding:10px;font-size:16px;cursor:pointer;min-height:44px}
-input[type=range]{width:100%;margin:22px 0 18px;accent-color:var(--ink);height:28px}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
-.chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:500}
+input[type=range]{width:100%;margin:14px 0 10px;accent-color:var(--ink);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:clamp(16px,3vh,26px)}
+.chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500}
 .chips button:hover{border-color:var(--ink)}
 .sel{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;background:var(--bg);min-height:48px}
-.fine{color:var(--mute);font-size:14px;margin-top:22px;max-width:62ch}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.fine{color:var(--mute);font-size:14px;margin:18px 0 0;max-width:62ch}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.opts .sel{font-size:16px;padding:10px 12px}
 @media(max-width:600px){.opts{grid-template-columns:1fr}}
 </style>
 <section class="top">
@@ -63,23 +65,23 @@ input[type=range]{width:100%;margin:22px 0 18px;accent-color:var(--ink);height:2
   <p class="fine">Use gross wages: base pay, commissions and tips. BLS leaves out overtime, one-off bonuses and benefits, and counts jobs, so someone with two jobs is counted twice. Hourly pay is annualised at 2,080 hours, monthly at 12 months.</p>
 </div>
 <style>
-.rk{font-size:clamp(20px,2.2vw,28px);font-weight:900;margin:0}
-.big{font-size:clamp(110px,15vw,220px);letter-spacing:-.04em;margin:6px 0 4px;display:flex;align-items:flex-start}
+.rk{font-size:clamp(16px,min(1.5vw,2.8vh),21px);font-weight:700;line-height:1.25;margin:0}
+.big{font-size:clamp(68px,min(10vw,18vh),170px);letter-spacing:-.04em;margin:4px 0 2px;display:flex;align-items:flex-start}
 .big small{font-size:.32em;margin-top:.9em;letter-spacing:0}
-.sub{font-size:clamp(20px,2.2vw,28px);font-weight:900;margin:0 0 30px}
-.meter{position:relative;height:22px;margin-bottom:64px}
+.sub{font-size:clamp(16px,min(1.5vw,2.8vh),21px);font-weight:700;margin:0 0 clamp(18px,3vh,28px)}
+.meter{position:relative;height:18px;margin-bottom:58px}
 .meter .tr{position:absolute;inset:0;border-radius:99px;background:var(--track)}
 .meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--ink);transition:width .35s ease}
-.tick{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--ink);opacity:.45}
+.tick{position:absolute;top:-8px;bottom:-8px;width:2px;background:light-dark(rgba(18,22,20,.45),rgba(238,243,240,.45))}
 .tick b{position:absolute;top:36px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:500;white-space:nowrap;text-align:center;line-height:1.25}
-.count{font-size:18px;margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--track)}
-.count strong{font-weight:900}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:26px}
-.facts p{margin:0;font-size:15px}.facts b{display:block;font-size:28px;font-weight:900;white-space:nowrap}
-.copy{align-self:flex-start;border:3px solid var(--ink);background:transparent;border-radius:12px;padding:12px 22px;font-weight:900;cursor:pointer;min-height:48px}
+.count{font-size:17px;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--track)}
+.count strong{font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.facts p{margin:0;font-size:15px}.facts b{display:block;font-size:22px;font-weight:700;white-space:nowrap}
+.copy{align-self:flex-start;border:2px solid var(--ink);background:transparent;border-radius:12px;padding:10px 20px;font-weight:700;cursor:pointer;min-height:48px}
 .copy:hover{background:var(--ink);color:var(--mint)}
 </style>
-<div class="right" aria-live="polite">
+<div class="right"><div class="rin" aria-live="polite">
   <p class="rk" id="hd">Your pay is higher than</p>
   <div class="big"><span id="pct">–</span><small>%</small></div>
   <p class="sub" id="topx"></p>
@@ -87,13 +89,13 @@ input[type=range]{width:100%;margin:22px 0 18px;accent-color:var(--ink);height:2
   <p class="count" id="count"></p>
   <div class="facts"><p>Median pay for this group<b id="med"></b></p><p>You vs median<b id="diff"></b></p></div>
   <button class="copy" id="copy">Copy my result</button>
-</div>
+</div></div>
 </section>
 
 <style>
 .cmp{padding:clamp(32px,5vw,72px) max(5vw,16px);border-top:1px solid var(--line)}
 .cmp .in{max-width:1240px;margin:0 auto}
-.cmp h2{font-size:clamp(28px,3.4vw,42px)}
+.cmp h2{font-size:clamp(24px,2.6vw,34px)}
 .cmp .note{color:var(--mute);margin:10px 0 24px;max-width:70ch}
 .bar{display:grid;grid-template-columns:150px minmax(0,1fr) 56px 140px;align-items:center;gap:12px;width:100%;border:0;background:none;padding:6px 8px;border-radius:8px;cursor:pointer;text-align:left}
 .bar:hover{background:var(--chip)}
@@ -101,14 +103,15 @@ input[type=range]{width:100%;margin:22px 0 18px;accent-color:var(--ink);height:2
 .bar .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .t{height:14px;border-radius:99px;background:var(--track);position:relative;overflow:hidden}
 .bar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:99px}
-.bar .p{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.bar .p{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .bar .c{color:var(--mute);font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sortrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .sortrow button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
 .sortrow button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 details{margin-top:34px;color:var(--mute);font-size:15px;max-width:80ch}
 summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}
-@media(max-width:860px){.top{grid-template-columns:1fr;min-height:0}}
+@media(max-width:860px){.top{grid-template-columns:1fr;min-height:0}.rin{position:static;min-height:0}}
+@media(max-width:1100px) and (min-width:861px){.opts{grid-template-columns:1fr 1fr}.opts>div:last-child{grid-column:1/-1}}
 @media(max-width:600px){.bar{grid-template-columns:96px minmax(0,1fr) 44px}.bar .c{display:none}.facts b{font-size:22px}.tick b{font-size:11px}}
 </style>
 <section class="cmp">
