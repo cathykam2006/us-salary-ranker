@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US Salary Ranker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: blunt, friendly, a money tool that gives one big answer.
+   IDEA: a split-screen scoreboard — input on paper, result on a mint board.
+   PICTURE: the giant percentile figure + rank meter, then a ranked bar list of every state.
+   COLOUR and TYPE: white / near-black / mint #b8f2d0 (from the reference); Archivo 900 for figures.
+   LAYOUT: two equal panels above, full-width state comparison band below; stacks under 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111312);--ink:light-dark(#121614,#eef3f0);--mute:light-dark(#55605a,#a3afa8);--line:light-dark(#d9dedb,#2d3430);--mint:light-dark(#b8f2d0,#163a2a);--mintdeep:light-dark(#8fdcb0,#245a41);--track:light-dark(rgba(18,22,20,.12),rgba(238,243,240,.14));--chip:light-dark(#f4f6f5,#1b1f1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #0d7a4a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
+.left{padding:clamp(28px,5vw,80px) clamp(18px,5vw,72px)}
+.right{background:var(--mint);padding:clamp(28px,5vw,80px) clamp(18px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
+.kick{color:var(--mute);font-size:15px;margin:0 0 14px}
+h1{font-size:clamp(34px,4.6vw,56px)}
+.lede{color:var(--mute);margin:18px 0 30px;max-width:60ch}
+label.l{display:block;font-weight:700;font-size:15px;margin:0 0 8px}
+.inbox{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:14px;padding:6px 10px 6px 18px}
+.inbox span{font-weight:900;font-size:clamp(24px,3vw,34px)}
+.inbox input{border:0;background:none;outline:none;width:100%;font-weight:900;font-size:clamp(28px,4vw,44px);padding:6px 0}
+.inbox select{flex:none;border:0;background:var(--chip);border-radius:10px;padding:10px;font-size:16px;cursor:pointer;min-height:44px}
+input[type=range]{width:100%;margin:22px 0 18px;accent-color:var(--ink);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:500}
+.chips button:hover{border-color:var(--ink)}
+.sel{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;background:var(--bg);min-height:48px}
+.fine{color:var(--mute);font-size:14px;margin-top:22px;max-width:62ch}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+</style>
+<section class="top">
+<div class="left">
+  <p class="kick">US Salary Ranker · BLS wage data, May 2025 survey (released 2026) + Q3 2026</p>
+  <h1>How much do you make — and how many workers do you out-earn?</h1>
+  <p class="lede">Enter your pay to see where you'd land among about 155 million US jobs, in your state or in any other.</p>
+  <label class="l" for="amt">Your pay before tax (USD)</label>
+  <div class="inbox"><span>$</span><input id="amt" inputmode="numeric" autocomplete="off" value="75,000" aria-label="Pay amount"><select id="unit" aria-label="Pay period"><option value="y">per year</option><option value="m">per month</option><option value="h">per hour</option></select></div>
+  <input type="range" id="sl" min="0" max="1000" step="1" aria-label="Pay slider">
+  <div class="chips" id="chips"></div>
+  <label class="l" for="st">Compare within</label>
+  <select id="st" class="sel"></select>
+  <div class="opts">
+    <div><label class="l" for="sx">Gender (optional)</label><select id="sx" class="sel"><option value="">Don't compare</option><option value="m">Men</option><option value="w">Women</option></select></div>
+    <div><label class="l" for="ag">Age (optional)</label><select id="ag" class="sel"><option value="">Don't compare</option></select></div>
+    <div><label class="l" for="ind">Industry (optional)</label><select id="ind" class="sel"><option value="">Don't compare</option></select></div>
+  </div>
+  <p class="fine">Use gross wages: base pay, commissions and tips. BLS leaves out overtime, one-off bonuses and benefits, and counts jobs, so someone with two jobs is counted twice. Hourly pay is annualised at 2,080 hours, monthly at 12 months.</p>
+</div>
+<style>
+.rk{font-size:clamp(20px,2.2vw,28px);font-weight:900;margin:0}
+.big{font-size:clamp(110px,15vw,220px);letter-spacing:-.04em;margin:6px 0 4px;display:flex;align-items:flex-start}
+.big small{font-size:.32em;margin-top:.9em;letter-spacing:0}
+.sub{font-size:clamp(20px,2.2vw,28px);font-weight:900;margin:0 0 30px}
+.meter{position:relative;height:22px;margin-bottom:64px}
+.meter .tr{position:absolute;inset:0;border-radius:99px;background:var(--track)}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--ink);transition:width .35s ease}
+.tick{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--ink);opacity:.45}
+.tick b{position:absolute;top:36px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:500;white-space:nowrap;text-align:center;line-height:1.25}
+.count{font-size:18px;margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--track)}
+.count strong{font-weight:900}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:26px}
+.facts p{margin:0;font-size:15px}.facts b{display:block;font-size:28px;font-weight:900;white-space:nowrap}
+.copy{align-self:flex-start;border:3px solid var(--ink);background:transparent;border-radius:12px;padding:12px 22px;font-weight:900;cursor:pointer;min-height:48px}
+.copy:hover{background:var(--ink);color:var(--mint)}
+</style>
+<div class="right" aria-live="polite">
+  <p class="rk" id="hd">Your pay is higher than</p>
+  <div class="big"><span id="pct">–</span><small>%</small></div>
+  <p class="sub" id="topx"></p>
+  <div class="meter"><div class="tr"></div><div class="fill" id="fill"></div><div id="ticks"></div></div>
+  <p class="count" id="count"></p>
+  <div class="facts"><p>Median pay for this group<b id="med"></b></p><p>You vs median<b id="diff"></b></p></div>
+  <button class="copy" id="copy">Copy my result</button>
+</div>
+</section>
+
+<style>
+.cmp{padding:clamp(32px,5vw,72px) max(5vw,16px);border-top:1px solid var(--line)}
+.cmp .in{max-width:1240px;margin:0 auto}
+.cmp h2{font-size:clamp(28px,3.4vw,42px)}
+.cmp .note{color:var(--mute);margin:10px 0 24px;max-width:70ch}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 56px 140px;align-items:center;gap:12px;width:100%;border:0;background:none;padding:6px 8px;border-radius:8px;cursor:pointer;text-align:left}
+.bar:hover{background:var(--chip)}
+.bar.on{background:var(--mint)}
+.bar .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{height:14px;border-radius:99px;background:var(--track);position:relative;overflow:hidden}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:99px}
+.bar .p{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.bar .c{color:var(--mute);font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sortrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sortrow button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.sortrow button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{margin-top:34px;color:var(--mute);font-size:15px;max-width:80ch}
+summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}
+@media(max-width:860px){.top{grid-template-columns:1fr;min-height:0}}
+@media(max-width:600px){.bar{grid-template-columns:96px minmax(0,1fr) 44px}.bar .c{display:none}.facts b{font-size:22px}.tick b{font-size:11px}}
+</style>
+<section class="cmp">
+<div class="in">
+  <h2 id="ch">Where the same pay would rank in every state</h2>
+  <p class="note">Each bar is the share of that state's workers you'd out-earn. Click a state to see its full result above.</p>
+  <div class="sortrow"><button id="s1" aria-pressed="true">Sort by your rank</button><button id="s2" aria-pressed="false">Sort A–Z</button></div>
+  <div id="bars"></div>
+  <details><summary>How these numbers are worked out</summary>
+  <p>Source: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics (OEWS), May 2025, all occupations — released May 15, 2026. It covers wage and salary jobs; the self-employed and unincorporated business owners aren't included.</p>
+  <p>For the US as a whole, BLS publishes the 10th, 25th, 50th, 75th and 90th percentiles ($31,200 · $37,590 · $50,980 · $80,520 · $128,560), and the ranker uses them directly. For individual states this page has each state's median, mean and employment; their percentile cut-offs are estimated by giving every state the national curve's shape, centred on its own median and stretched or squeezed to match its own mean-to-median gap. Treat state results as estimates within a few percentage points, and anything above the 90th percentile as rougher still.</p>
+  <p>Gender and age come from the Current Population Survey, third quarter 2026 (released October 21, 2026), the newest data available. Gender uses BLS's published 10th–90th percentiles for men and women; age uses each age group's median, by gender when one is chosen. Industry uses 2025 annual-average medians and job counts from the same survey (released January 2026); BLS publishes industry earnings only once a year. Each filter shifts the chosen state's pay curve by how far that group sits above or below all workers nationally, and the group's size is its national share applied to the state. Filters are combined as if independent. These survey figures cover full-time workers, so group gaps are slightly overstated for part-time-heavy groups such as 16–24 and food service.</p>
+  <p>Not yet published: BLS's next state wage survey (May 2026 data) is expected in spring 2027.</p>
+  </details>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const US={a:'US',n:'the United States',e:155495730,md:50980,mn:69770};
+const S=[["AL","Alabama",2113660,45670,57500],["AK","Alaska",325570,61000,74720],["AZ","Arizona",3239430,50060,67620],["AR","Arkansas",1303630,43630,54890],["CA","California",18213700,58240,80690],["CO","Colorado",2873900,59800,77190],["CT","Connecticut",1696170,59690,77420],["DE","Delaware",484790,52190,69880],["DC","District of Columbia",701920,91540,111010],["FL","Florida",9929860,47880,64670],["GA","Georgia",4889170,48170,65920],["HI","Hawaii",627530,56320,70270],["ID","Idaho",857440,47970,61170],["IL","Illinois",6098130,51960,71130],["IN","Indiana",3201220,47860,60840],["IA","Iowa",1559240,48540,59830],["KS","Kansas",1437520,48010,60640],["KY","Kentucky",2000360,46920,58990],["LA","Louisiana",1934900,45520,56600],["ME","Maine",640610,51430,65780],["MD","Maryland",2763030,59510,77580],["MA","Massachusetts",3637650,63590,85610],["MI","Michigan",4403730,49270,64920],["MN","Minnesota",2949820,56920,71160],["MS","Mississippi",1163030,40120,50810],["MO","Missouri",2936050,47800,62160],["MT","Montana",511580,48740,60880],["NE","Nebraska",1024370,48980,62400],["NV","Nevada",1551540,47660,62050],["NH","New Hampshire",683290,55880,71360],["NJ","New Jersey",4285720,58570,78040],["NM","New Mexico",870970,47210,62330],["NY","New York",9688000,59670,82460],["NC","North Carolina",4941820,47970,64290],["ND","North Dakota",429430,52480,64050],["OH","Ohio",5550180,49380,64390],["OK","Oklahoma",1707680,45600,56950],["OR","Oregon",1967130,57000,72460],["PA","Pennsylvania",6064600,49690,65730],["RI","Rhode Island",501340,56780,71900],["SC","South Carolina",2305080,46490,59280],["SD","South Dakota",457380,47080,57610],["TN","Tennessee",3278760,47380,60800],["TX","Texas",14071160,48620,65750],["UT","Utah",1735590,50110,66290],["VT","Vermont",303890,56390,69050],["VA","Virginia",4109320,55690,74040],["WA","Washington",3550970,62990,83330],["WV","West Virginia",701610,45300,56470],["WI","Wisconsin",2941540,50270,64270],["WY","Wyoming",280740,50270,61560]].map(r=>({a:r[0],n:r[1],e:r[2],md:r[3],mn:r[4]}));
+const Z=[-1.281552,-0.674490,0,0.674490,1.281552];
+const USP=[31200,37590,50980,80520,128560];
+const LR=USP.map(v=>Math.log(v/US.md));
+const LUS=Math.log(US.mn/US.md);
+const knots=g=>{const k=g===US?1:Math.sqrt(Math.log(g.mn/g.md)/LUS);return LR.map(r=>Math.log(g.md)+k*r)};
+/* CPS full-time wage & salary workers, Q3 2026 (tables 3 and 5): deciles by sex; [count k, median] by age for total/men/women */
+const SX={t:{n:122190,d:[634,849,1232,1908,2919]},m:{n:66874,d:[683,899,1352,2095,3253]},w:{n:55315,d:[597,787,1127,1729,2610]}};
+const AG=[["16-24","16–24",[11296,773],[6755,813],[4541,720]],["25-34","25–34",[30075,1173],[16510,1228],[13565,1103]],["35-44","35–44",[29874,1414],[16346,1536],[13528,1263]],["45-54","45–54",[25113,1407],[13368,1563],[11745,1230]],["55-64","55–64",[20013,1376],[10681,1545],[9333,1177]],["65","65 and over",[5818,1165],[3214,1278],[2604,1042]]];
+/* CPS 2025 annual averages (union release tables 3 and 4): [label, wage & salary employed k, full-time median weekly]; all-industry median 1204 */
+const IN=[["Agriculture",1243,811],["Mining, oil and gas",487,1536],["Construction",9000,1180],["Manufacturing",14371,1245],["Wholesale trade",2676,1181],["Retail trade",15396,913],["Transportation and warehousing",6558,1070],["Utilities",1257,1728],["Information",2376,1730],["Finance and insurance",7453,1600],["Real estate and rental",2181,1210],["Professional and technical services",11946,1880],["Admin, support and waste services",5755,948],["Educational services",5343,1296],["Health care and social assistance",20179,1151],["Arts, entertainment and recreation",2402,1069],["Accommodation and food services",9809,753],["Other services",6130,1000],["Federal government",4131,1558],["State government",7783,1254],["Local government",10186,1240]];
+const IN_ALL=146661,IN_MED=1204;
+const ZERO=[0,0,0,0,0];
+function adj(){
+  const sx=$('sx').value,ag=$('ag').value,ind=$('ind').value;
+  let off=ZERO.slice(),share=1,lab=[];
+  if(sx){const s=SX[sx];off=off.map((o,i)=>o+Math.log(s.d[i]/SX.t.d[i]));share*=s.n/SX.t.n;lab.push(sx==='m'?'men':'women')}
+  if(ag){const a=AG.find(r=>r[0]===ag);const col=sx==='m'?a[3]:sx==='w'?a[4]:a[2];const base=sx?SX[sx]:SX.t;off=off.map(o=>o+Math.log(col[1]/base.d[2]));share*=col[0]/base.n;lab.push('aged '+a[1])}
+  if(ind){const r=IN[+ind];off=off.map(o=>o+Math.log(r[2]/IN_MED));share*=r[1]/IN_ALL;lab.push('in '+r[0].toLowerCase())}
+  return {off,share,lab:lab.join(' ')};
+}
+const pAt=(g,lnv,A)=>{const k=(g.k||(g.k=knots(g))).map((v,i)=>v+(A?A.off[i]:0));let i=0;if(lnv<=k[0])i=0;else if(lnv>=k[4])i=3;else while(i<3&&lnv>k[i+1])i++;const z=Z[i]+(lnv-k[i])*(Z[i+1]-Z[i])/(k[i+1]-k[i]);return Phi(z)};
+const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const valAt=(g,p,A)=>{const k=g.k||(g.k=knots(g));const i=[.1,.25,.5,.75,.9].indexOf(p);return Math.exp(k[i]+(A?A.off[i]:0))};
+const amt=$('amt'),unit=$('unit'),sl=$('sl'),st=$('st');
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const ppl=n=>n<1e4?(Math.round(n/10)*10).toLocaleString('en-US'):n>=1e6?(n/1e6).toFixed(n>=1e7?1:2).replace(/\.?0+$/,'')+' million':Math.round(n/1000).toLocaleString('en-US')+',000';
+const ALL=[US,...S];
+st.innerHTML=ALL.map((g,i)=>`<option value="${i}">${g===US?'Whole United States':g.n}</option>`).join('');
+let cur=1+S.findIndex(g=>g.a==='MA'),sortBy='rank';
+try{const s=JSON.parse(localStorage.getItem('usrank')||'null');if(s){amt.value=s.v;unit.value=s.u;cur=s.s}}catch(e){}
+st.value=cur;
+const chips=[30000,50000,75000,100000,150000,250000];
+$('chips').innerHTML=chips.map(v=>`<button data-v="${v}">$${v>=1000?v/1000+'k':v}</button>`).join('');
+const annual=()=>{const v=+String(amt.value).replace(/[^0-9.]/g,'')||0;return unit.value==='h'?v*2080:unit.value==='m'?v*12:v};
+const LO=Math.log(12000),HI=Math.log(600000);
+const syncSlider=()=>{const a=annual();sl.value=a>0?Math.round(Math.max(0,Math.min(1,(Math.log(a)-LO)/(HI-LO)))*1000):0};
+const setAnnual=a=>{const v=unit.value==='h'?a/2080:unit.value==='m'?a/12:a;amt.value=unit.value==='h'?v.toFixed(2):Math.round(v).toLocaleString('en-US');render();syncSlider()};
+const pctTxt=p=>p<.01?'<1':p>.99?'>99':String(Math.round(p*100));
+$('ag').insertAdjacentHTML('beforeend',AG.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join(''));
+$('ind').insertAdjacentHTML('beforeend',IN.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join(''));
+try{const s=JSON.parse(localStorage.getItem('usrank')||'null');if(s){$('sx').value=s.x||'';$('ag').value=s.g||'';$('ind').value=s.i||''}}catch(e){}
+function render(){
+  const g=ALL[cur],a=annual(),ok=a>0,A=adj();
+  const p=ok?pAt(g,Math.log(a),A):0;
+  const place=g===US?'the US':g.n;
+  const where=A.lab?`${place} (${A.lab})`:place;
+  const N=g.e*A.share;
+  $('hd').textContent=A.lab?`Your pay is higher than this share of ${A.lab} in ${place}`:`Your pay is higher than this share of workers in ${place}`;
+  $('pct').textContent=ok?pctTxt(p):'–';
+  $('topx').textContent=ok?(p>=.5?`You're in roughly the top ${Math.max(1,Math.round((1-p)*100))}%`:`You're in roughly the bottom ${Math.max(1,Math.round(p*100))}%`):'Enter your pay to see your rank';
+  $('fill').style.width=(ok?p*100:0)+'%';
+  $('ticks').innerHTML=[[.25,'25th'],[.5,'Median'],[.75,'75th'],[.9,'90th']].map(([q,l])=>`<div class="tick" style="left:${q*100}%"><b>${l}<br>${fmt(valAt(g,q,A)).replace(/,\d{3}$/,'k')}</b></div>`).join('');
+  const beat=N*p;
+  $('count').innerHTML=ok?`You out-earn about <strong>${ppl(beat)}</strong> of the ${ppl(N)} ${A.lab||'workers'} in ${place}, ranking around <strong>#${Math.max(1,Math.round(N*(1-p))).toLocaleString('en-US')}</strong>.`:'';
+  const gm=Math.round(valAt(g,.5,A)/10)*10;$('med').textContent=fmt(gm);
+  const d=a-gm;$('diff').textContent=ok?(d>=0?'+':'−')+fmt(Math.abs(d)):'–';
+  $('ch').textContent=ok?`Where ${fmt(a)} a year would rank in every state${A.lab?' — among '+A.lab:''}`:'Where your pay would rank in every state';
+  const rows=S.map((s,i)=>({s,i:i+1,p:ok?pAt(s,Math.log(a),A):0}));
+  rows.sort(sortBy==='rank'?(x,y)=>y.p-x.p:(x,y)=>x.s.n.localeCompare(y.s.n));
+  $('bars').innerHTML=rows.map(r=>`<button class="bar${r.i===cur?' on':''}" data-i="${r.i}"><span class="n">${r.s.n}</span><span class="t"><i style="width:${(r.p*100).toFixed(1)}%"></i></span><span class="p">${pctTxt(r.p)}%</span><span class="c">beats ${ppl(r.s.e*A.share*r.p)}</span></button>`).join('');
+  try{localStorage.setItem('usrank',JSON.stringify({v:amt.value,u:unit.value,s:cur,x:$('sx').value,g:$('ag').value,i:$('ind').value}))}catch(e){}
+}
+amt.addEventListener('input',()=>{render();syncSlider()});
+amt.addEventListener('blur',()=>{const a=annual();if(a>0)setAnnual(a)});
+unit.addEventListener('change',()=>{const v=+String(amt.value).replace(/[^0-9.]/g,'')||0;const prev=unit.dataset.p||'y';const a=prev==='h'?v*2080:prev==='m'?v*12:v;unit.dataset.p=unit.value;setAnnual(a)});
+unit.dataset.p=unit.value;
+sl.addEventListener('input',()=>{const a=Math.exp(LO+(HI-LO)*sl.value/1000);setAnnual(a>=100000?Math.round(a/1000)*1000:Math.round(a/500)*500)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAnnual(+b.dataset.v)});
+st.addEventListener('change',()=>{cur=+st.value;render()});
+for(const id of ['sx','ag','ind'])$(id).addEventListener('change',render);
+$('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;cur=+b.dataset.i;st.value=cur;render();window.scrollTo({top:0,behavior:'smooth'})});
+$('s1').addEventListener('click',()=>{sortBy='rank';$('s1').setAttribute('aria-pressed','true');$('s2').setAttribute('aria-pressed','false');render()});
+$('s2').addEventListener('click',()=>{sortBy='az';$('s2').setAttribute('aria-pressed','true');$('s1').setAttribute('aria-pressed','false');render()});
+$('copy').addEventListener('click',async()=>{const b=$('copy');const t=`My pay beats ${$('pct').textContent}% of ${adj().lab||'workers'} in ${ALL[cur]===US?'the US':ALL[cur].n} (BLS data, 2025–26). ${$('count').textContent}`;try{await navigator.clipboard.writeText(t);b.textContent='Copied!'}catch(e){b.textContent='Copy not allowed here'}setTimeout(()=>b.textContent='Copy my result',1800)});
+render();syncSlider();
+}
+</script>
+</body>
+</html>
